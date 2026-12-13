@@ -127,15 +127,17 @@
   if (reduced) {
     draw(0);
   } else {
-    raf = requestAnimationFrame(loop);
-    // 页面不可见时暂停，省电
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        cancelAnimationFrame(raf);
-      } else {
-        raf = requestAnimationFrame(loop);
-      }
+    let visible = false;
+    function syncAnimation() {
+      cancelAnimationFrame(raf);
+      if (visible && !document.hidden) raf = requestAnimationFrame(loop);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncAnimation();
     });
+    observer.observe(canvas);
+    document.addEventListener('visibilitychange', syncAnimation);
   }
 
   let resizeTimer: ReturnType<typeof setTimeout>;

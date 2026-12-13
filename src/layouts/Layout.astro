@@ -28,10 +28,11 @@ const {
     : 'Our voyage is to the stars and the deep sea. Aerospace, deep-sea exploration, and the AI engineering behind it.',
 } = Astro.props;
 
-const zhUrl = SITE + path;
-const enUrl = SITE + '/en' + (path === '/' ? '/' : path);
+const directory = path.endsWith('/') ? path : path + '/';
+const zhUrl = SITE + directory;
+const enUrl = SITE + '/en' + directory;
 const canonical = lang === 'zh' ? zhUrl : enUrl;
-const switchHref = lang === 'zh' ? '/en' + (path === '/' ? '/' : path) : path;
+const switchHref = lang === 'zh' ? '/en' + directory : directory;
 const home = lang === 'zh' ? '/' : '/en/';
 const p = (route: string) => (lang === 'zh' ? route : '/en' + route);
 
@@ -107,6 +108,17 @@ const F =
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={`${SITE}/og.png`} />
+
+    <meta name="theme-color" content="#080e19" />
+    <meta property="og:image:alt" content="airdb.space · 星辰大海" />
+    {Astro.url.pathname === "/" && (
+      <script type="application/ld+json" set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: "airdb.space",
+        url: "https://airdb.space/"
+      })} />
+    )}
   </head>
   <body>
     <a href="#main-content" class="skip-link">{lang === 'zh' ? '跳至正文' : 'Skip to content'}</a>
