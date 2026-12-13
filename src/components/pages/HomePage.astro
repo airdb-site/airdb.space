@@ -27,7 +27,7 @@ const T = {
     ],
     tlKicker: 'MISSION LOG // 探索的刻度',
     tlTitle: '人类探索的足迹',
-    tlHint: '1961 — 2024 · 横向滑动 →',
+    tlHint: '当前年份',
     milestones: [
       { year: '1961', title: '东方一号', desc: '加加林成为进入太空的第一人', tag: 'SPACE' },
       { year: '1969', title: '阿波罗 11 号', desc: '人类的一大步，踏上月球', tag: 'SPACE' },
@@ -67,7 +67,7 @@ const T = {
     ],
     tlKicker: 'MISSION LOG // MARKS OF EXPLORATION',
     tlTitle: 'Exploration milestones',
-    tlHint: '1961 — 2024 · scroll →',
+    tlHint: 'In view',
     milestones: [
       { year: '1961', title: 'Vostok 1', desc: 'Gagarin becomes the first human in space', tag: 'SPACE' },
       { year: '1969', title: 'Apollo 11', desc: 'One giant leap — footprints on the Moon', tag: 'SPACE' },
@@ -203,6 +203,7 @@ const title = lang === 'zh' ? 'airdb.space — 星辰大海' : 'airdb.space — 
         </h2>
         <div class="flex flex-wrap items-center gap-2">
           <span class="mr-3 font-mono text-sm text-silver">{T.tlHint}</span>
+          <span class="font-mono text-sm text-silver" id="visible-years" role="status">{T.milestones[0].year} – {T.milestones[T.milestones.length - 1].year}</span>
           <div id="timeline-controls" hidden>
             <button aria-controls="timeline" aria-label={lang === 'zh' ? '向前翻页' : 'Previous milestones'}>←</button>
             <button aria-controls="timeline" aria-label={lang === 'zh' ? '向后翻页' : 'Next milestones'}>→</button>
@@ -215,7 +216,7 @@ const title = lang === 'zh' ? 'airdb.space — 星辰大海' : 'airdb.space — 
       <div class="flex min-w-max gap-px bg-white/5">
         {
           T.milestones.map((m) => (
-            <div class="group w-56 shrink-0 bg-void p-6 transition-colors duration-500 hover:bg-space-2">
+            <div data-year={m.year} class="group w-56 shrink-0 bg-void p-6 transition-colors duration-500 hover:bg-space-2">
               <span
                 class:list={[
                   'font-mono text-[0.6rem] tracking-[0.3em]',
@@ -275,14 +276,25 @@ const title = lang === 'zh' ? 'airdb.space — 星辰大海' : 'airdb.space — 
   const track = document.querySelector<HTMLElement>('#timeline')!;
   const controls = document.querySelector<HTMLElement>('#timeline-controls')!;
   const [prev, next] = controls.querySelectorAll('button');
+  const years = document.querySelector<HTMLElement>('#visible-years')!;
+  const cards = [...track.querySelectorAll<HTMLElement>(':scope > div > div')];
   function update() {
     const max = track.scrollWidth - track.clientWidth;
     controls.hidden = max <= 1;
+    const bounds = track.getBoundingClientRect();
+    const visible = cards.filter(card => {
+      const box = card.getBoundingClientRect();
+      const center = (box.left + box.right) / 2;
+      return center >= bounds.left && center <= bounds.right;
+    });
+    const label = [visible[0], visible.at(-1)].map(card => card?.dataset.year);
+    const range = [...new Set(label)].join(' – ');
+    if (years.textContent !== range) years.textContent = range;
     prev.disabled = track.scrollLeft <= 1;
     next.disabled = track.scrollLeft >= max - 1;
   }
   function advance(direction: number) {
-    const [first, second] = track.querySelectorAll<HTMLElement>(':scope > div > div');
+    const [first, second] = cards;
     const step = second.offsetLeft - first.offsetLeft;
     const count = Math.max(1, Math.floor((track.clientWidth - 2 * parseFloat(getComputedStyle(track).paddingLeft)) / step));
     track.scrollBy({
@@ -293,6 +305,11 @@ const title = lang === 'zh' ? 'airdb.space — 星辰大海' : 'airdb.space — 
   prev.onclick = () => advance(-1);
   next.onclick = () => advance(1);
   track.addEventListener('scroll', update, { passive: true });
+  track.addEventListener('keydown', event => {
+    if (event.key !== 'Home' && event.key !== 'End') return;
+    event.preventDefault();
+    track.scrollLeft = event.key === 'Home' ? 0 : track.scrollWidth;
+  });
   new ResizeObserver(update).observe(track);
   update();
 </script>
