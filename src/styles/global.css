@@ -175,3 +175,9 @@ a:focus-visible { outline: 2px solid var(--color-ion); outline-offset: 4px; }
   .site-nav-row nav a { font-size: .75rem; }
   html { scroll-padding-top: 8rem; }
 }
+
+@media (max-width: 374px) {
+  .site-nav-row { padding-inline: 1rem; }
+  .site-nav-row nav a span { letter-spacing: .025em; }
+  .site-nav-row nav a[aria-label] { padding-inline: .45rem; }
+}
